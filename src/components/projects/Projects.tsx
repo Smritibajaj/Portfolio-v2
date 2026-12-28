@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { projects } from "@/data/projects";
+import { OPEN_FLAGSHIP_EVENT } from "@/lib/openFlagship";
 import { getFlagshipProjects } from "@/lib/projects";
 import type { Project } from "@/data/projects";
 import { Reveal } from "@/components/ui/Reveal";
@@ -12,6 +13,16 @@ import { ProjectModal } from "./ProjectModal";
 export function Projects() {
   const flagship = getFlagshipProjects(projects);
   const [active, setActive] = useState<Project | null>(null);
+
+  useEffect(() => {
+    function onOpen(event: Event) {
+      const id = (event as CustomEvent<string>).detail;
+      const project = projects.find((item) => item.id === id && item.flagship);
+      if (project) setActive(project);
+    }
+    window.addEventListener(OPEN_FLAGSHIP_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_FLAGSHIP_EVENT, onOpen);
+  }, []);
 
   return (
     <section id="projects" className="px-6 py-24">

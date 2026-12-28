@@ -325,6 +325,13 @@ git commit -m "docs: add Vercel deployment notes"
 - Tests: stage timing, achievement copy, agent task files/steps, agent task switching, achievements render.
 - Verify with `npm test`, `npm run lint`, `npm run build`, then desktop 1440 and mobile 390 screenshots.
 
+## Revision — career skill graph
+
+- Derive the hero graph from project stacks in `src/lib/knowledgeGraph.ts`.
+- Play a career timeline from `src/lib/careerTimeline.ts`: SHL, UMANG, Leena AI, Rehustle, Service Up, Invesco Fixed Income, the reinforcing archive projects, then Dampsoft Athena. Captions name only skills from those stacks, split into unlocked and reinforced.
+- After the sequence the graph rests interactive, with Replay. Reduced motion and no WebGL show the finished SVG graph and the caption list.
+- Test timeline order and the new-versus-reinforced split.
+
 ## Spec coverage
 
 - Hero copy, CTAs, Three.js guardrails → Tasks 4–5

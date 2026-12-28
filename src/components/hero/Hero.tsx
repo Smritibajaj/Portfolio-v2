@@ -6,7 +6,7 @@ import { profile } from "@/data/profile";
 import { canUseWebGL } from "@/lib/webgl";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
-import { BuildStagePill } from "./BuildStagePill";
+import { CareerCaptionList, CareerStoryBar } from "./CareerStory";
 import { HeroFallback } from "./HeroFallback";
 import { SimmyAgent } from "./SimmyAgent";
 
@@ -65,10 +65,10 @@ export function Hero() {
           </div>
         </div>
         <div>
-          <div className="relative h-[320px] overflow-hidden rounded-[28px] border border-white/10 bg-[#07070c]/50 sm:h-[400px] lg:h-[460px]">
+          <div className="relative h-[340px] overflow-hidden rounded-[28px] border border-white/10 bg-[#07070c]/50 sm:h-[420px] lg:h-[500px]">
             {showCanvas ? <HeroCanvas /> : <HeroFallback />}
           </div>
-          <BuildStagePill />
+          {showCanvas ? <CareerStoryBar /> : <CareerCaptionList />}
         </div>
       </div>
       <div className="relative z-10 mx-auto mt-6 max-w-6xl">
