@@ -1,0 +1,43 @@
+"use client";
+
+import { useState } from "react";
+import { projects } from "@/data/projects";
+import { getFlagshipProjects } from "@/lib/projects";
+import type { Project } from "@/data/projects";
+import { Reveal } from "@/components/ui/Reveal";
+import { FlagshipCard } from "./FlagshipCard";
+import { ProjectArchive } from "./ProjectArchive";
+import { ProjectModal } from "./ProjectModal";
+
+export function Projects() {
+  const flagship = getFlagshipProjects(projects);
+  const [active, setActive] = useState<Project | null>(null);
+
+  return (
+    <section id="projects" className="px-6 py-24">
+      <div className="mx-auto max-w-6xl">
+        <Reveal>
+          <p className="text-xs uppercase tracking-[0.24em] text-cyan-300">
+            Projects
+          </p>
+          <h2 className="mt-3 font-display text-4xl text-white sm:text-5xl">
+            Flagship spotlight
+          </h2>
+        </Reveal>
+        <div className="mt-10 grid gap-5 lg:grid-cols-2">
+          {flagship.map((project, index) => (
+            <Reveal key={project.id} delay={index * 0.05}>
+              <FlagshipCard
+                project={project}
+                index={index}
+                onOpen={setActive}
+              />
+            </Reveal>
+          ))}
+        </div>
+        <ProjectArchive />
+      </div>
+      <ProjectModal project={active} onClose={() => setActive(null)} />
+    </section>
+  );
+}
