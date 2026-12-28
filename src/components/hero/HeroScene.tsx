@@ -21,6 +21,9 @@ export function HeroScene() {
     });
     renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
     mount.appendChild(renderer.domElement);
 
     const group = new THREE.Group();
@@ -73,6 +76,13 @@ export function HeroScene() {
     let running = true;
     let visible = true;
 
+    const layoutScene = () => {
+      const wide = (mount.clientWidth || window.innerWidth) >= 768;
+      group.userData.baseX = wide ? 1.85 : 0.55;
+      group.userData.baseY = wide ? 0.05 : 1.35;
+      group.scale.setScalar(wide ? 1 : 0.62);
+    };
+
     const resize = () => {
       const width = mount.clientWidth || window.innerWidth;
       const height = mount.clientHeight || window.innerHeight;
@@ -80,6 +90,7 @@ export function HeroScene() {
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(width, height, false);
+      layoutScene();
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -105,8 +116,8 @@ export function HeroScene() {
 
       group.rotation.y += 0.0035;
       group.rotation.x = pointer.y * 0.25;
-      group.position.x = pointer.x * 0.35;
-      group.position.y = -scroll;
+      group.position.x = (group.userData.baseX ?? 0) + pointer.x * 0.22;
+      group.position.y = (group.userData.baseY ?? 0) - scroll;
       stars.rotation.y -= 0.0007;
       camera.position.y = pointer.y * 0.15;
 
@@ -135,5 +146,5 @@ export function HeroScene() {
     };
   }, []);
 
-  return <div ref={mountRef} className="absolute inset-0" />;
+  return <div ref={mountRef} className="absolute inset-0 h-full w-full" />;
 }

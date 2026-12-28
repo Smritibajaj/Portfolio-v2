@@ -11,11 +11,22 @@ const links = [
 export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-white/5 bg-[#07070c]/75 backdrop-blur-xl">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4">
-        <a href="#hero" className="font-display text-lg text-white">
-          {profile.name}
-        </a>
-        <nav aria-label="Primary" className="hidden items-center gap-5 md:flex">
+      <div className="mx-auto flex max-w-6xl flex-col gap-3 px-6 py-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center justify-between gap-4">
+          <a href="#hero" className="font-display text-lg text-white">
+            {profile.name}
+          </a>
+          <a
+            href="#contact"
+            className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-white md:hidden"
+          >
+            Contact
+          </a>
+        </div>
+        <nav
+          aria-label="Primary"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 md:gap-5"
+        >
           {links.map((link) => (
             <a
               key={link.href}
@@ -26,12 +37,6 @@ export function Header() {
             </a>
           ))}
         </nav>
-        <a
-          href="#contact"
-          className="rounded-full border border-white/15 px-3 py-1.5 text-xs text-white md:hidden"
-        >
-          Contact
-        </a>
       </div>
     </header>
   );
