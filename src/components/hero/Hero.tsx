@@ -6,7 +6,9 @@ import { profile } from "@/data/profile";
 import { canUseWebGL } from "@/lib/webgl";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { BuildStagePill } from "./BuildStagePill";
 import { HeroFallback } from "./HeroFallback";
+import { SimmyAgent } from "./SimmyAgent";
 
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), {
   ssr: false,
@@ -32,46 +34,45 @@ export function Hero() {
     getWebGLSnapshot,
     getWebGLServerSnapshot,
   );
-
   const showCanvas = webgl && !reduced;
 
   return (
     <section
       id="hero"
-      className="relative isolate flex min-h-screen items-center overflow-hidden px-6 pb-20 pt-36 md:pt-28"
+      className="relative overflow-x-hidden px-5 pb-12 pt-28 sm:px-6 lg:pt-24"
     >
-      <HeroFallback />
-      {showCanvas ? <HeroCanvas /> : null}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-[#07070c] via-[#07070c]/78 to-transparent md:via-[#07070c]/55"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-[#07070c] to-transparent"
-      />
-      <div className="relative z-10 mx-auto w-full max-w-6xl">
-        <p className="text-xs uppercase tracking-[0.32em] text-cyan-300">
-          Portfolio
-        </p>
-        <h1 className="mt-5 max-w-4xl font-display text-5xl leading-[0.95] text-white drop-shadow-[0_8px_24px_rgba(7,7,12,0.85)] sm:text-7xl lg:text-8xl">
-          {profile.name}
-        </h1>
-        <p className="mt-5 text-lg text-indigo-100 drop-shadow-[0_4px_16px_rgba(7,7,12,0.9)] sm:text-xl">
-          {profile.title}
-        </p>
-        <p className="mt-6 max-w-2xl text-base leading-7 text-slate-200 drop-shadow-[0_4px_16px_rgba(7,7,12,0.9)] sm:text-lg">
-          {profile.summary}
-        </p>
-        <div className="mt-10 flex flex-wrap gap-3">
-          <MagneticButton href="#projects">Explore Projects</MagneticButton>
-          <MagneticButton href="#experience" variant="ghost">
-            Experience
-          </MagneticButton>
-          <MagneticButton href="#contact" variant="ghost">
-            Get in Touch
-          </MagneticButton>
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full bg-[radial-gradient(ellipse_at_left,rgba(7,7,12,0.94),rgba(7,7,12,0.78)_38%,transparent_68%)] lg:w-[58%]" />
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.95fr)]">
+        <div className="max-w-xl">
+          <p className="text-xs uppercase tracking-[0.32em] text-cyan-300">
+            Portfolio
+          </p>
+          <h1 className="mt-4 font-display text-5xl leading-[0.95] text-white sm:text-6xl lg:text-7xl">
+            {profile.name}
+          </h1>
+          <p className="mt-4 text-lg text-indigo-100 sm:text-xl">{profile.title}</p>
+          <p className="mt-4 text-base leading-7 text-slate-200 sm:text-lg">
+            {profile.summary}
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <MagneticButton href="#projects">Explore Projects</MagneticButton>
+            <MagneticButton href="#experience" variant="ghost">
+              Experience
+            </MagneticButton>
+            <MagneticButton href="#contact" variant="ghost">
+              Get in Touch
+            </MagneticButton>
+          </div>
         </div>
+        <div>
+          <div className="relative h-[320px] overflow-hidden rounded-[28px] border border-white/10 bg-[#07070c]/50 sm:h-[400px] lg:h-[460px]">
+            {showCanvas ? <HeroCanvas /> : <HeroFallback />}
+          </div>
+          <BuildStagePill />
+        </div>
+      </div>
+      <div className="relative z-10 mx-auto mt-6 max-w-6xl">
+        <SimmyAgent />
       </div>
     </section>
   );

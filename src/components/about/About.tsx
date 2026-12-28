@@ -3,6 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { aboutHighlights } from "@/data/profile";
+import { Achievements } from "@/components/about/Achievements";
 import { Reveal } from "@/components/ui/Reveal";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
@@ -37,6 +38,9 @@ export function About() {
           ))}
         </div>
       </motion.div>
+      <div className="mx-auto max-w-6xl">
+        <Achievements />
+      </div>
     </section>
   );
 }

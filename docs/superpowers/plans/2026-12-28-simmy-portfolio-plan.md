@@ -317,6 +317,14 @@ git commit -m "docs: add Vercel deployment notes"
 
 ---
 
+## Revision — knowledge graph, Simmy Agent, Bliq win
+
+- Replace the polyhedron scene in `src/components/hero/HeroScene.tsx` with the knowledge graph, traveling packets, and three-layer assembly. Keep DPR cap, `IntersectionObserver` pause, and disposal.
+- Add `src/lib/buildCycle.ts`, `src/components/hero/BuildStagePill.tsx`, `src/components/hero/SimmyAgent.tsx`, and `src/data/agentTasks.ts`.
+- Add `src/data/achievements.ts` and render it from About. Copy is only `Bliq Hackathon Winner` and `Winner — Bliq Hackathon`.
+- Tests: stage timing, achievement copy, agent task files/steps, agent task switching, achievements render.
+- Verify with `npm test`, `npm run lint`, `npm run build`, then desktop 1440 and mobile 390 screenshots.
+
 ## Spec coverage
 
 - Hero copy, CTAs, Three.js guardrails → Tasks 4–5

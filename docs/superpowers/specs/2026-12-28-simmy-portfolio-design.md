@@ -42,13 +42,17 @@ Ship a brand-new, high-performance, animated personal portfolio for Simmy Bajaj.
 - Title: Senior Full-Stack & AI Engineer · Berlin
 - Summary: 8+ years of experience building high-performance web, mobile, and AI-powered products across HealthTech, FinTech, Mobility, and B2B SaaS. Specializing in React, Next.js, React Native, TypeScript, Node/NestJS, Python, and AI integration.
 - CTAs: Explore Projects (`#projects`), Experience (`#experience`), Get in Touch (`#contact`)
-- Background: procedural Three.js scene — floating wireframe polyhedron plus instanced star/particle field, mouse tracking, scroll parallax.
+- Background: a 3D AI knowledge graph on the right of the hero. Glowing instanced nodes (spheres and octahedra in cyan, violet, emerald, and indigo) are linked by `LineSegments`. Readable pills label `LLM Agents`, `Knowledge Graph`, `Document AI`, `Next.js`, `React Native`, `NestJS`, `FastAPI`, and `AWS`. Packet particles travel along the edges into a focal architecture that assembles three modules — Data, AI Reasoning, and Interface — on a 9 second cycle.
+- A glass pill under the visual cycles in sync: `01 · Linking Knowledge Graph`, `02 · Synthesizing AI Workflows`, `03 · Assembling Product Core`.
+- Directly under the hero columns, a `simmy-agent · live` glass terminal types through three short tasks (document-intelligence pipeline, product UI component, NestJS inference service) with steps `→ Querying knowledge graph`, `→ Writing <file>`, `→ Running vitest (12/12 passed)`, and `→ Shipped to production`. Pause/play and task pills are keyboard reachable. Reduced motion shows a finished snippet with no typing loop.
+- Hero copy sits in the left column over a dark radial scrim. The canvas is confined to the right-hand frame so it does not cover the headline.
 
 ### 2. About / Impact
 
 - Senior Full-Stack Engineer with 8+ years of experience delivering scalable web, mobile, and AI-powered systems.
 - Delivered AI-driven features including document intelligence, image analysis, and LLM-powered workflows.
 - Strong focus on system design, performance, security, and real-world product impact.
+- Achievements band: **Bliq Hackathon Winner**, with the exact line `Winner — Bliq Hackathon`. No year, prize, or other details.
 
 ### 3. Experience timeline
 
@@ -102,7 +106,7 @@ Categorized interactive display with filter pills:
 - Cap DPR at `Math.min(window.devicePixelRatio, 1.5)`.
 - `IntersectionObserver` pauses the animation loop when the hero is out of view.
 - Dispose geometries, materials, and renderer on unmount.
-- If `prefers-reduced-motion: reduce` or WebGL is unavailable, render a rich CSS gradient/mesh backdrop instead of the canvas.
+- If `prefers-reduced-motion: reduce` or WebGL is unavailable, render a static SVG knowledge graph and assembled modules instead of the canvas.
 - No post-processing stack. Keep geometry counts modest and GPU-friendly.
 
 ## Motion and accessibility
