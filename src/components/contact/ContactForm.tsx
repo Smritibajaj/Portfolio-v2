@@ -4,30 +4,77 @@ import { type FormEvent, useState } from "react";
 import { validateContact, type ContactErrors } from "@/lib/contact";
 
 const CONFIRMATION = "Thanks — I'll get back to you shortly.";
+const SEND_ERROR =
+  "Something went wrong sending your message. Please try again or email simmybajaj1603@gmail.com directly.";
+const CONTACT_ENDPOINT =
+  process.env.NEXT_PUBLIC_CONTACT_API_URL ||
+  "https://simmy-portfolio-contact.simmybajaj1603.workers.dev/contact";
+
+type ContactResponse = {
+  ok?: boolean;
+  error?: string;
+};
 
 export function ContactForm() {
   const [errors, setErrors] = useState<ContactErrors>({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const result = validateContact({
-      name: String(data.get("name") ?? ""),
-      email: String(data.get("email") ?? ""),
-      message: String(data.get("message") ?? ""),
-    });
+    const name = String(data.get("name") ?? "");
+    const email = String(data.get("email") ?? "");
+    const message = String(data.get("message") ?? "");
+    const website = String(data.get("website") ?? "");
+    const result = validateContact({ name, email, message });
 
     if (!result.ok) {
       setSubmitted(false);
+      setSendError(null);
       setErrors(result.errors);
       return;
     }
 
     setErrors({});
-    setSubmitted(true);
-    form.reset();
+    setSendError(null);
+    setSubmitted(false);
+    setSubmitting(true);
+
+    try {
+      const response = await fetch(CONTACT_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          website,
+          source: "simmybajaj.dev",
+        }),
+      });
+
+      let payload: ContactResponse = {};
+      try {
+        payload = (await response.json()) as ContactResponse;
+      } catch {
+        payload = {};
+      }
+
+      if (!response.ok || payload.ok === false) {
+        setSendError(payload.error?.trim() || SEND_ERROR);
+        return;
+      }
+
+      setSubmitted(true);
+      form.reset();
+    } catch {
+      setSendError(SEND_ERROR);
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
@@ -75,12 +122,26 @@ export function ContactForm() {
           <p className="mt-2 text-sm text-rose-300">{errors.message}</p>
         ) : null}
       </div>
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="sr-only"
+      />
       <button
         type="submit"
-        className="inline-flex rounded-full bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+        disabled={submitting}
+        className="inline-flex rounded-full bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-70"
       >
-        Send message
+        {submitting ? "Sending…" : "Send message"}
       </button>
+      {sendError ? (
+        <p role="alert" className="text-sm text-rose-300">
+          {sendError}
+        </p>
+      ) : null}
       {submitted ? (
         <p role="status" className="text-sm text-cyan-200">
           {CONFIRMATION}
