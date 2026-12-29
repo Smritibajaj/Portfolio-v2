@@ -45,4 +45,22 @@ describe("career timeline", () => {
       expect.arrayContaining(["React Native", "Node.js", "AWS"]),
     );
   });
+
+  it("unlocks backend skills on the projects that first use them", () => {
+    const byId = Object.fromEntries(timeline.map((step) => [step.id, step]));
+    expect(byId.leena?.unlocked).toEqual(
+      expect.arrayContaining(["Node.js", "AWS"]),
+    );
+    expect(byId.rehustle?.unlocked).toEqual(
+      expect.arrayContaining(["Express", "MongoDB"]),
+    );
+    expect(byId["service-up"]?.unlocked).toEqual(
+      expect.arrayContaining(["NestJS", "Postgres", "Docker"]),
+    );
+    expect(byId.invesco?.unlocked).toContain("FastAPI");
+    expect(byId.athena?.reinforced).toEqual(
+      expect.arrayContaining(["Node.js", "AWS"]),
+    );
+    expect(byId.athena?.caption).toContain("Node.js");
+  });
 });

@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { projects } from "@/data/projects";
 import {
+  BACKEND_SKILLS,
   buildKnowledgeGraph,
   connectedIds,
   projectNodeId,
+  restingSkillLabels,
   skillNodeId,
 } from "./knowledgeGraph";
 
@@ -47,5 +49,43 @@ describe("knowledge graph", () => {
     const redux = connectedIds(graph, skillNodeId("Redux"));
     expect(redux.has(projectNodeId("buydesk"))).toBe(true);
     expect(redux.has(projectNodeId("umang"))).toBe(false);
+  });
+
+  it("includes every backend skill from the project stacks", () => {
+    const skillLabels = new Set(
+      graph.nodes
+        .filter((node) => node.kind === "skill")
+        .map((node) => node.label),
+    );
+    for (const skill of BACKEND_SKILLS) {
+      expect(skillLabels.has(skill)).toBe(true);
+    }
+    expect(skillLabels.has("GraphQL")).toBe(false);
+    expect(skillLabels.has("Python")).toBe(false);
+  });
+
+  it("links backend skills only to the projects that list them", () => {
+    const nest = connectedIds(graph, skillNodeId("NestJS"));
+    expect(nest.has(projectNodeId("service-up"))).toBe(true);
+    expect(nest.has(projectNodeId("shl"))).toBe(false);
+
+    const fastapi = connectedIds(graph, skillNodeId("FastAPI"));
+    expect(fastapi.has(projectNodeId("invesco-fixed-income"))).toBe(true);
+    expect(fastapi.has(projectNodeId("leena-ai"))).toBe(false);
+
+    const mongo = connectedIds(graph, skillNodeId("MongoDB"));
+    expect(mongo.has(projectNodeId("rehustle"))).toBe(true);
+    expect(mongo.has(projectNodeId("service-up"))).toBe(false);
+  });
+
+  it("keeps backend skills in the resting labels", () => {
+    const desktop = restingSkillLabels(graph, false);
+    for (const skill of BACKEND_SKILLS) {
+      expect(desktop).toContain(skill);
+    }
+    const mobile = restingSkillLabels(graph, true);
+    expect(mobile).toEqual(
+      expect.arrayContaining(["Node.js", "NestJS", "Postgres", "FastAPI"]),
+    );
   });
 });

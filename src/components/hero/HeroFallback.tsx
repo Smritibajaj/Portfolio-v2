@@ -5,7 +5,8 @@ import { projects } from "@/data/projects";
 import {
   buildKnowledgeGraph,
   connectedIds,
-  topSkillLabels,
+  isBackendSkill,
+  restingSkillLabels,
 } from "@/lib/knowledgeGraph";
 import { openFlagshipProject } from "@/lib/openFlagship";
 
@@ -13,15 +14,25 @@ const GRAPH = buildKnowledgeGraph(projects);
 
 function toSvg(x: number, y: number) {
   return {
-    x: ((x + 2.7) / 5.3) * 300 + 18,
-    y: ((1.7 - y) / 3.4) * 230 + 18,
+    x: ((x + 2.85) / 5.7) * 210 + 108,
+    y: ((1.75 - y) / 3.5) * 236 + 16,
   };
 }
 
 export function HeroFallback() {
   const [highlight, setHighlight] = useState<string | null>(null);
   const linked = highlight ? connectedIds(GRAPH, highlight) : null;
-  const topSkills = useMemo(() => new Set(topSkillLabels(GRAPH, 5)), []);
+  const topSkills = useMemo(
+    () =>
+      new Set([
+        ...restingSkillLabels(GRAPH, false).filter((label) =>
+          isBackendSkill(label),
+        ),
+        "React",
+        "React Native",
+      ]),
+    [],
+  );
   const points = useMemo(() => {
     return new Map(
       GRAPH.nodes.map((node) => [node.id, toSvg(node.x, node.y)]),
@@ -67,9 +78,11 @@ export function HeroFallback() {
               ? node.flagship
                 ? "#22d3ee"
                 : "#818cf8"
-              : node.degree >= 3
-                ? "#a78bfa"
-                : "#67e8f9";
+              : isBackendSkill(node.label)
+                ? "#34d399"
+                : node.degree >= 3
+                  ? "#a78bfa"
+                  : "#67e8f9";
           return (
             <g
               key={node.id}
@@ -92,9 +105,17 @@ export function HeroFallback() {
               />
               {showLabel ? (
                 <text
-                  x={node.kind === "project" ? point.x - 8 : point.x + 8}
+                  x={
+                    node.kind === "project" || !isBackendSkill(node.label)
+                      ? point.x - 8
+                      : point.x + 8
+                  }
                   y={point.y + 3}
-                  textAnchor={node.kind === "project" ? "end" : "start"}
+                  textAnchor={
+                    node.kind === "project" || !isBackendSkill(node.label)
+                      ? "end"
+                      : "start"
+                  }
                   fill="#e8eefc"
                   fontSize="8"
                   fontFamily="ui-sans-serif, system-ui, sans-serif"
@@ -106,9 +127,9 @@ export function HeroFallback() {
           );
         })}
         <g>
-          <rect x="332" y="78" width="72" height="22" rx="5" fill="#34d399" fillOpacity="0.85" />
-          <rect x="332" y="118" width="72" height="22" rx="5" fill="#a78bfa" fillOpacity="0.85" />
-          <rect x="332" y="158" width="72" height="22" rx="5" fill="#22d3ee" fillOpacity="0.85" />
+          <rect x="352" y="78" width="56" height="22" rx="5" fill="#34d399" fillOpacity="0.85" />
+          <rect x="352" y="118" width="56" height="22" rx="5" fill="#a78bfa" fillOpacity="0.85" />
+          <rect x="352" y="158" width="56" height="22" rx="5" fill="#22d3ee" fillOpacity="0.85" />
         </g>
       </svg>
     </div>

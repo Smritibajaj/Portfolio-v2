@@ -25,8 +25,23 @@ export type KnowledgeGraph = {
   edges: KnowledgeEdge[];
 };
 
+export const BACKEND_SKILLS = [
+  "Node.js",
+  "NestJS",
+  "Express",
+  "FastAPI",
+  "Postgres",
+  "MongoDB",
+  "AWS",
+  "Docker",
+] as const;
+
 export function skillNodeId(skill: string): string {
   return `skill:${skill}`;
+}
+
+export function isBackendSkill(skill: string): boolean {
+  return (BACKEND_SKILLS as readonly string[]).includes(skill);
 }
 
 export function projectNodeId(projectId: string): string {
@@ -82,8 +97,8 @@ export function buildKnowledgeGraph(projects: Project[]): KnowledgeGraph {
   const archive = archiveOrder
     .map((id) => byId.get(id))
     .filter((project): project is Project => Boolean(project && !project.flagship));
-  const hubs = skills.filter(([, degree]) => degree >= 3);
-  const leaves = skills.filter(([, degree]) => degree < 3);
+  const frontend = skills.filter(([skill]) => !isBackendSkill(skill));
+  const backend = skills.filter(([skill]) => isBackendSkill(skill));
 
   const nodes: KnowledgeNode[] = [];
 
@@ -132,8 +147,8 @@ export function buildKnowledgeGraph(projects: Project[]): KnowledgeGraph {
     });
   };
 
-  placeSkills(hubs, -0.02, 2.95, 0.08);
-  placeSkills(leaves, 0.78, 3.05, -0.12);
+  placeSkills(frontend, -0.18, 3.15, 0.08);
+  placeSkills(backend, 0.92, 3.15, -0.06);
 
   const edges: KnowledgeEdge[] = projects.flatMap((project) =>
     project.stack.map((skill) => ({
@@ -152,6 +167,25 @@ export function topSkillLabels(graph: KnowledgeGraph, limit = 5): string[] {
     .sort((a, b) => b.degree - a.degree || a.label.localeCompare(b.label))
     .slice(0, limit)
     .map((node) => node.label);
+}
+
+export function restingSkillLabels(
+  graph: KnowledgeGraph,
+  mobile: boolean,
+): string[] {
+  const skills = graph.nodes.filter((node) => node.kind === "skill");
+  if (!mobile) {
+    return skills
+      .filter((node) => isBackendSkill(node.label) || node.degree >= 3)
+      .map((node) => node.label);
+  }
+
+  const mobileBackend = ["Node.js", "NestJS", "Postgres", "FastAPI"];
+  const mobileFrontend = ["React", "React Native"];
+  const present = new Set(skills.map((node) => node.label));
+  return [...mobileFrontend, ...mobileBackend].filter((label) =>
+    present.has(label),
+  );
 }
 
 export function connectedIds(

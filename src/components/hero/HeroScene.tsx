@@ -17,8 +17,9 @@ import {
   buildKnowledgeGraph,
   connectedIds,
   projectNodeId,
+  isBackendSkill,
+  restingSkillLabels,
   skillNodeId,
-  topSkillLabels,
 } from "@/lib/knowledgeGraph";
 import { openFlagshipProject } from "@/lib/openFlagship";
 
@@ -55,8 +56,14 @@ function easeOut(value: number) {
   return 1 - (1 - value) ** 3;
 }
 
-function nodeColor(kind: "project" | "skill", flagship: boolean, degree: number) {
+function nodeColor(
+  kind: "project" | "skill",
+  flagship: boolean,
+  degree: number,
+  label: string,
+) {
   if (kind === "project") return flagship ? 0x22d3ee : 0x818cf8;
+  if (isBackendSkill(label)) return 0x34d399;
   return degree >= 3 ? 0xa78bfa : 0x67e8f9;
 }
 
@@ -113,7 +120,7 @@ export function HeroScene() {
     geometries.push(sphere, octa);
 
     const nodes = GRAPH.nodes.map((node) => {
-      const color = nodeColor(node.kind, node.flagship, node.degree);
+      const color = nodeColor(node.kind, node.flagship, node.degree, node.label);
       const material = new THREE.MeshBasicMaterial({
         color,
         transparent: true,
@@ -178,10 +185,10 @@ export function HeroScene() {
     });
 
     const moduleAnchors = MODULES.map(
-      (module) => new THREE.Vector3(2.05, module.y, 0),
+      (module) => new THREE.Vector3(2.28, module.y, 0),
     );
     const coreEdges = moduleAnchors.map((anchor, index) => {
-      const from = index === 0 ? new THREE.Vector3(0.95, 0, 0) : moduleAnchors[index - 1];
+      const from = index === 0 ? new THREE.Vector3(1.35, 0, 0) : moduleAnchors[index - 1];
       const positions = new Float32Array([
         from.x,
         from.y,
@@ -242,7 +249,7 @@ export function HeroScene() {
       const solid = new THREE.Mesh(boxGeometry, solidMaterial);
       const wire = new THREE.LineSegments(edgeBoxGeometry, wireMaterial);
       const group = new THREE.Group();
-      group.position.set(2.05, module.y, 0);
+      group.position.set(2.28, module.y, 0);
       group.rotation.set(0.35, -0.55, 0);
       group.add(wire, solid);
       graph.add(group);
@@ -261,7 +268,7 @@ export function HeroScene() {
       const width = mount.clientWidth || 1;
       const height = mount.clientHeight || 1;
       camera.aspect = width / height;
-      camera.position.z = width < 520 ? 9.15 : 7.55;
+      camera.position.z = width < 520 ? 9.45 : 7.85;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(width, height, false);
@@ -294,7 +301,7 @@ export function HeroScene() {
       );
       const current = CAREER_TIMELINE[stepIndex];
       const topSkills = new Set(
-        topSkillLabels(GRAPH, mobile ? 4 : 7).map((label) => skillNodeId(label)),
+        restingSkillLabels(GRAPH, mobile).map((label) => skillNodeId(label)),
       );
       const placed: Array<{ x: number; y: number; width: number }> = [];
 
@@ -318,7 +325,8 @@ export function HeroScene() {
       const labelPriority = (id: string, kind: string, flagship: boolean, degree: number) => {
         if (highlightRef.current === id) return 0;
         if (kind === "project" && flagship) return 1;
-        if (kind === "skill" && degree >= 3) return 2;
+        if (kind === "skill" && isBackendSkill(nodeById.get(id)?.node.label ?? "")) return 2;
+        if (kind === "skill" && degree >= 3) return 3;
         if (kind === "project") return 3;
         return 4;
       };
@@ -377,7 +385,11 @@ export function HeroScene() {
         const x = (projected.x * 0.5 + 0.5) * width;
         const y = (-projected.y * 0.5 + 0.5) * height;
         const labelWidth = label.offsetWidth || 72;
-        const preferLeft = item.node.kind === "project" && !mobile && x > labelWidth + 16;
+        const preferLeft =
+          (item.node.kind === "project" ||
+            (item.node.kind === "skill" && !isBackendSkill(item.node.label))) &&
+          !mobile &&
+          x > labelWidth + 16;
         const rawLeft = preferLeft ? x - labelWidth - 12 : x + 12;
         const left = Math.max(4, Math.min(rawLeft, width - labelWidth - 4));
         const top = Math.max(4, Math.min(y - 8, height - 20));
