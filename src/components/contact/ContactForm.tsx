@@ -78,7 +78,7 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
+    <form onSubmit={onSubmit} className="space-y-4" noValidate aria-busy={submitting}>
       <div>
         <label htmlFor="name" className="mb-2 block text-sm text-slate-300">
           Name
@@ -87,7 +87,7 @@ export function ContactForm() {
           id="name"
           name="name"
           autoComplete="name"
-          className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-300/70"
+          className="min-h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-200/70"
         />
         {errors.name ? (
           <p className="mt-2 text-sm text-rose-300">{errors.name}</p>
@@ -102,7 +102,7 @@ export function ContactForm() {
           name="email"
           type="email"
           autoComplete="email"
-          className="w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-300/70"
+          className="min-h-11 w-full rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-200/70"
         />
         {errors.email ? (
           <p className="mt-2 text-sm text-rose-300">{errors.email}</p>
@@ -116,7 +116,7 @@ export function ContactForm() {
           id="message"
           name="message"
           rows={5}
-          className="w-full resize-y rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-300/70"
+          className="w-full resize-y rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-white outline-none transition focus:border-cyan-200/70"
         />
         {errors.message ? (
           <p className="mt-2 text-sm text-rose-300">{errors.message}</p>
@@ -133,7 +133,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="inline-flex rounded-full bg-cyan-300 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 disabled:cursor-not-allowed disabled:opacity-70"
+        className="inline-flex min-h-11 items-center rounded-full bg-cyan-200 px-5 py-3 text-sm font-semibold text-slate-950 transition hover:bg-white disabled:cursor-not-allowed disabled:opacity-70"
       >
         {submitting ? "Sending…" : "Send message"}
       </button>

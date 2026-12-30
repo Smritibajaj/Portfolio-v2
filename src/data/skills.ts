@@ -19,11 +19,19 @@ export const skills: SkillCategory[] = [
   },
   {
     category: "Backend",
-    items: ["Node.js", "NestJS", "Python", "FastAPI", "SQL", "NoSQL"],
+    items: [
+      "Node.js",
+      "NestJS",
+      "Python",
+      "FastAPI",
+      "GraphQL",
+      "PostgreSQL",
+      "MongoDB",
+    ],
   },
   {
     category: "Cloud & Tooling",
-    items: ["AWS", "Docker", "Git", "GitHub"],
+    items: ["AWS", "Docker", "EKS", "CI/CD", "Git", "GitHub"],
   },
   {
     category: "AI & Systems",

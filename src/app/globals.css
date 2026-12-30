@@ -3,6 +3,9 @@
 :root {
   --background: #07070c;
   --foreground: #e8eefc;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-base: 420ms;
 }
 
 @theme inline {
@@ -14,12 +17,13 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 7.5rem;
 }
 
 body {
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(99, 102, 241, 0.18), transparent 55%),
-    radial-gradient(900px 500px at 90% 0%, rgba(34, 211, 238, 0.12), transparent 50%),
+    radial-gradient(900px 420px at 8% -8%, rgba(99, 102, 241, 0.1), transparent 58%),
+    radial-gradient(720px 380px at 92% 0%, rgba(34, 211, 238, 0.06), transparent 52%),
     var(--background);
   color: var(--foreground);
   font-family: var(--font-outfit), sans-serif;
@@ -30,16 +34,36 @@ body {
   font-family: var(--font-syne), sans-serif;
 }
 
-.hero-grid {
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(circle at center, black, transparent 75%);
+:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
+
+.hero-enter {
+  animation: hero-enter var(--duration-base) var(--ease-out) both;
+}
+
+.hero-enter-2 { animation-delay: 70ms; }
+.hero-enter-3 { animation-delay: 130ms; }
+.hero-enter-4 { animation-delay: 190ms; }
+.hero-enter-5 { animation-delay: 250ms; }
+
+@keyframes hero-enter {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+
+[data-graph-label],
+[data-graph-node] {
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .hero-enter {
+    animation: none;
   }
 }

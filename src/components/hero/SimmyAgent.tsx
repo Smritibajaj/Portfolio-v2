@@ -64,8 +64,8 @@ export function SimmyAgent() {
   const stage = useBuildStage();
   const [taskIndex, setTaskIndex] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [phase, setPhase] = useState<Phase>(reduced ? "ship" : "query");
-  const [typed, setTyped] = useState(reduced ? agentTasks[0].code.length : 0);
+  const [phase, setPhase] = useState<Phase>("query");
+  const [typed, setTyped] = useState(0);
   const task = agentTasks[taskIndex];
   const accent = ["border-cyan-300/30", "border-violet-300/40", "border-emerald-300/40"][
     stage
@@ -129,7 +129,7 @@ export function SimmyAgent() {
   return (
     <section
       aria-label="Simmy Agent live coding"
-      className={`overflow-hidden rounded-[28px] border bg-[#0c0c16]/80 shadow-[0_20px_80px_rgba(0,0,0,0.28)] backdrop-blur-xl ${accent}`}
+      className={`overflow-hidden rounded-[24px] border bg-[#0c0c16] ${accent}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2">
@@ -139,7 +139,7 @@ export function SimmyAgent() {
         <button
           type="button"
           onClick={() => setPaused((value) => !value)}
-          className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-200 hover:border-cyan-300/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+          className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-xs text-slate-200 hover:border-cyan-200/40"
         >
           {paused ? "Play" : "Pause"}
         </button>
@@ -152,7 +152,7 @@ export function SimmyAgent() {
               key={item.id}
               type="button"
               onClick={() => selectTask(index)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+              className={`inline-flex min-h-11 items-center rounded-full px-3 text-xs font-medium ${
                 selected
                   ? "bg-cyan-300 text-slate-950"
                   : "border border-white/10 bg-white/5 text-slate-200"
@@ -178,14 +178,22 @@ export function SimmyAgent() {
         </ol>
         <div className="min-w-0 rounded-2xl border border-white/10 bg-black/40 p-4">
           <p className="mb-3 truncate text-xs text-violet-200">{task.file}</p>
-          <pre className="max-h-44 overflow-auto font-mono text-[12px] leading-5 text-slate-100 sm:text-[13px]">
-            <code>
-              <HighlightedCode code={visibleCode} />
-              {reduced ? null : (
-                <span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 bg-cyan-300 align-middle" />
-              )}
-            </code>
-          </pre>
+          <div className="relative h-44">
+            <pre
+              aria-hidden="true"
+              className="invisible h-44 overflow-hidden whitespace-pre-wrap break-words font-mono text-[12px] leading-5 sm:text-[13px]"
+            >
+              <code>{task.code}</code>
+            </pre>
+            <pre className="absolute inset-0 overflow-auto whitespace-pre-wrap break-words font-mono text-[12px] leading-5 text-slate-100 sm:text-[13px]">
+              <code>
+                <HighlightedCode code={visibleCode} />
+                {reduced ? null : (
+                  <span className="ml-0.5 inline-block h-4 w-1.5 translate-y-0.5 bg-cyan-300 align-middle" />
+                )}
+              </code>
+            </pre>
+          </div>
         </div>
       </div>
     </section>

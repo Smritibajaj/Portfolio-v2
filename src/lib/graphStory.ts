@@ -55,7 +55,6 @@ export function getStoryElapsed(): number {
 }
 
 export function subscribeStory(listener: Listener) {
-  ensureStoryStarted();
   listeners.add(listener);
   return () => {
     listeners.delete(listener);

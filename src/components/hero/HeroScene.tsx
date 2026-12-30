@@ -56,6 +56,12 @@ function easeOut(value: number) {
   return 1 - (1 - value) ** 3;
 }
 
+function easeOutBack(value: number) {
+  const c1 = 1.35;
+  const c3 = c1 + 1;
+  return 1 + c3 * (value - 1) ** 3 + c1 * (value - 1) ** 2;
+}
+
 function nodeColor(
   kind: "project" | "skill",
   flagship: boolean,
@@ -72,7 +78,7 @@ function baseScale(kind: "project" | "skill", flagship: boolean, degree: number)
   return 0.08 + Math.min(degree, 6) * 0.012;
 }
 
-export function HeroScene() {
+export function HeroScene({ onReady }: { onReady?: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const mountRef = useRef<HTMLDivElement>(null);
   const highlightRef = useRef<string | null>(null);
@@ -92,7 +98,6 @@ export function HeroScene() {
     const mount = mountRef.current;
     const root = rootRef.current;
     if (!mount || !root) return;
-    ensureStoryStarted();
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 50);
@@ -177,6 +182,7 @@ export function HeroScene() {
       graph.add(new THREE.Line(geometry, material));
       return {
         edge,
+        geometry,
         material,
         from: from.position,
         to: to.position,
@@ -264,15 +270,21 @@ export function HeroScene() {
     let running = true;
     let visible = true;
 
+    let lastWidth = 0;
+    let lastHeight = 0;
     const resize = () => {
       const width = mount.clientWidth || 1;
       const height = mount.clientHeight || 1;
+      if (width === lastWidth && height === lastHeight) return;
+      lastWidth = width;
+      lastHeight = height;
       camera.aspect = width / height;
-      camera.position.z = width < 520 ? 9.45 : 7.85;
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.setSize(width, height, false);
     };
+    const resizeObserver = new ResizeObserver(resize);
+    resizeObserver.observe(mount);
 
     const onPointerMove = (event: PointerEvent) => {
       const rect = mount.getBoundingClientRect();
@@ -431,10 +443,15 @@ export function HeroScene() {
         ? connectedIds(GRAPH, activeHighlight)
         : null;
 
-      pointer.x += (target.x - pointer.x) * 0.05;
-      pointer.y += (target.y - pointer.y) * 0.05;
-      graph.rotation.y = Math.sin(now * 0.00012) * 0.035 + pointer.x * 0.03;
-      graph.rotation.x = pointer.y * 0.025;
+      pointer.x += (target.x - pointer.x) * 0.045;
+      pointer.y += (target.y - pointer.y) * 0.045;
+      const width = mount.clientWidth || 1;
+      camera.position.z = width < 520 ? 9.45 : 7.85;
+      camera.position.x = Math.sin(now * 0.00016) * 0.08 + pointer.x * 0.04;
+      camera.position.y = Math.cos(now * 0.00013) * 0.05 + pointer.y * 0.03;
+      camera.lookAt(0, 0, 0);
+      graph.rotation.y = Math.sin(now * 0.0001) * 0.028 + pointer.x * 0.02;
+      graph.rotation.x = pointer.y * 0.018;
 
       for (const item of nodes) {
         const { node } = item;
@@ -446,14 +463,14 @@ export function HeroScene() {
           const step = PROJECT_STEP.get(node.projectId) ?? 0;
           if (complete || step < stepIndex) appear = 1;
           else if (step === stepIndex) {
-            appear = easeOut(clamp(local / 0.28));
-            pulse = 1 + Math.sin(clamp(local / 0.45) * Math.PI) * 0.35;
+            appear = easeOutBack(clamp(local / 0.32));
+            pulse = 1 + Math.sin(clamp(local / 0.5) * Math.PI) * 0.22;
           }
         } else {
           const unlock = SKILL_UNLOCK_STEP.get(node.label) ?? 0;
           if (complete || unlock < stepIndex) appear = 1;
           else if (unlock === stepIndex) {
-            appear = easeOut(clamp((local - 0.28) / 0.4));
+            appear = easeOutBack(clamp((local - 0.28) / 0.42));
           }
           const reinforces = SKILL_REINFORCE_STEPS.get(node.label) ?? [];
           reinforce = reinforces.filter((step) =>
@@ -461,11 +478,18 @@ export function HeroScene() {
           ).length;
           if (
             !complete &&
+            unlock === stepIndex &&
+            local > 0.3 &&
+            local < 0.78
+          ) {
+            pulse = 1 + Math.sin(clamp((local - 0.3) / 0.48) * Math.PI) * 0.28;
+          } else if (
+            !complete &&
             reinforces.includes(stepIndex) &&
             local > 0.4 &&
             local < 0.85
           ) {
-            pulse = 1.12;
+            pulse = 1.08;
           }
         }
 
@@ -477,7 +501,16 @@ export function HeroScene() {
         item.mesh.scale.setScalar(Math.max(scale, 0.001));
         item.glow.scale.setScalar(Math.max(scale * 1.7, 0.001));
         item.material.opacity = appear * (dimmed ? 0.16 : 0.96);
-        item.glowMaterial.opacity = appear * (dimmed ? 0.04 : lit ? 0.42 : 0.2 + reinforce * 0.03);
+        const unlockGlow =
+          !complete &&
+          node.kind === "skill" &&
+          (SKILL_UNLOCK_STEP.get(node.label) ?? -1) === stepIndex &&
+          local > 0.28 &&
+          local < 0.8
+            ? 0.22
+            : 0;
+        item.glowMaterial.opacity =
+          appear * (dimmed ? 0.04 : lit ? 0.36 : 0.16 + reinforce * 0.02 + unlockGlow);
       }
 
       for (const item of edges) {
@@ -494,15 +527,28 @@ export function HeroScene() {
           linked.has(projectNodeId(item.edge.projectId)) &&
           linked.has(item.edge.skillId);
         const currentEdge = !complete && item.step === stepIndex;
+        const draw = !shown
+          ? 0
+          : currentEdge
+            ? easeOut(clamp((local - 0.18) / 0.42))
+            : 1;
+        const positions = item.geometry.getAttribute("position");
+        positions.setXYZ(
+          1,
+          item.from.x + (item.to.x - item.from.x) * draw,
+          item.from.y + (item.to.y - item.from.y) * draw,
+          item.from.z + (item.to.z - item.from.z) * draw,
+        );
+        positions.needsUpdate = true;
         item.material.opacity = !shown
           ? 0
           : linked
             ? highlighted
-              ? 0.9
+              ? 0.82
               : 0.08
             : currentEdge
-              ? 0.35 + local * 0.45
-              : 0.28;
+              ? 0.28 + draw * 0.42
+              : 0.24;
       }
 
       const activeEdges = complete
@@ -540,14 +586,16 @@ export function HeroScene() {
     };
 
     resize();
+    renderer.render(scene, camera);
+    ensureStoryStarted();
+    onReady?.();
     animate();
-    window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove);
 
     return () => {
       running = false;
       window.cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      resizeObserver.disconnect();
       window.removeEventListener("pointermove", onPointerMove);
       observer.disconnect();
       geometries.forEach((geometry) => geometry.dispose());
@@ -555,7 +603,7 @@ export function HeroScene() {
       renderer.dispose();
       renderer.domElement.remove();
     };
-  }, []);
+  }, [onReady]);
 
   const activeNode = GRAPH.nodes.find((node) => node.id === highlight);
 
@@ -573,7 +621,7 @@ export function HeroScene() {
                 ? `${node.label} project`
                 : `${node.label} skill`
             }
-            className="absolute left-0 top-0 h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+            className="absolute left-0 top-0 h-11 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full"
             onPointerEnter={() => interactive && setHighlight(node.id)}
             onPointerLeave={() => setHighlight(null)}
             onFocus={() => interactive && setHighlight(node.id)}
@@ -591,7 +639,8 @@ export function HeroScene() {
           <span
             key={`label-${node.id}`}
             data-graph-label={node.id}
-            className="pointer-events-none absolute left-0 top-0 rounded-full border border-white/15 bg-[#07070c]/75 px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-slate-100 sm:text-[10px]"
+            style={{ opacity: 0 }}
+            className="pointer-events-none absolute left-0 top-0 rounded-full border border-white/10 bg-[#07070c]/80 px-1.5 py-0.5 text-[9px] font-medium tracking-wide text-slate-100 sm:text-[10px]"
           >
             {node.label}
           </span>

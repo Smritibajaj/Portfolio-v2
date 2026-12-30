@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { ProjectArchive } from "./ProjectArchive";
@@ -24,6 +24,8 @@ describe("ProjectArchive", () => {
     await user.click(screen.getByRole("button", { name: "AngularJS" }));
 
     expect(screen.getByText("UMANG")).toBeInTheDocument();
-    expect(screen.queryByText("Rehustle")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText("Rehustle")).not.toBeInTheDocument();
+    });
   });
 });

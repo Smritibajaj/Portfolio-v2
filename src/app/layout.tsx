@@ -5,15 +5,19 @@ import "./globals.css";
 const outfit = Outfit({
   variable: "--font-outfit",
   subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
 });
 
 const syne = Syne({
   variable: "--font-syne",
   subsets: ["latin"],
+  display: "swap",
+  adjustFontFallback: true,
 });
 
 const description =
-  "8+ years of experience building high-performance web, mobile, and AI-powered products across HealthTech, FinTech, Mobility, and B2B SaaS. Specializing in React, Next.js, React Native, TypeScript, Node/NestJS, Python, and AI integration.";
+  "Senior Full-Stack & AI Engineer in Berlin. 8+ years building products used by millions, across web, mobile, and AI.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.simmybajaj.dev"),

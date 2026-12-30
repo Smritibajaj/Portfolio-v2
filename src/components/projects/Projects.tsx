@@ -25,17 +25,17 @@ export function Projects() {
   }, []);
 
   return (
-    <section id="projects" className="px-6 py-24">
+    <section id="projects" className="px-5 py-20 sm:px-6">
       <div className="mx-auto max-w-6xl">
         <Reveal>
-          <p className="text-xs uppercase tracking-[0.24em] text-cyan-300">
+          <p className="text-xs uppercase tracking-[0.24em] text-cyan-200/90">
             Projects
           </p>
-          <h2 className="mt-3 font-display text-4xl text-white sm:text-5xl">
-            Flagship spotlight
+          <h2 className="mt-3 font-display text-3xl text-white sm:text-4xl">
+            Flagship work
           </h2>
         </Reveal>
-        <div className="mt-10 grid gap-5 lg:grid-cols-2">
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
           {flagship.map((project, index) => (
             <Reveal key={project.id} delay={index * 0.05}>
               <FlagshipCard

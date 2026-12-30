@@ -5,21 +5,21 @@ import { Reveal } from "@/components/ui/Reveal";
 
 export function Contact() {
   return (
-    <section id="contact" className="px-6 py-24">
+    <section id="contact" className="px-5 py-20 sm:px-6">
       <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
         <Reveal>
-          <p className="text-xs uppercase tracking-[0.24em] text-cyan-300">Contact</p>
-          <h2 className="mt-3 font-display text-4xl text-white sm:text-5xl">
-            Let’s build the next product.
+          <p className="text-xs uppercase tracking-[0.24em] text-cyan-200/90">Contact</p>
+          <h2 className="mt-3 font-display text-3xl text-white sm:text-4xl">
+            Start a conversation.
           </h2>
           <p className="mt-4 max-w-md text-slate-300">
-            Available for senior full-stack and AI engineering work from Berlin.
+            Senior full-stack and AI engineering from Berlin.
           </p>
           <ul className="mt-8 space-y-3 text-sm">
             <li>
               <a
                 href={`mailto:${profile.email}`}
-                className="inline-flex items-center gap-3 text-slate-200 hover:text-cyan-200"
+                className="inline-flex min-h-11 items-center gap-3 text-slate-200 hover:text-white"
               >
                 <MailIcon className="h-5 w-5" />
                 {profile.email}
@@ -30,7 +30,7 @@ export function Contact() {
                 href={profile.github}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-3 text-slate-200 hover:text-cyan-200"
+                className="inline-flex min-h-11 items-center gap-3 text-slate-200 hover:text-white"
               >
                 <GitHubIcon className="h-5 w-5" />
                 GitHub
@@ -41,7 +41,7 @@ export function Contact() {
                 href={profile.linkedin}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-3 text-slate-200 hover:text-cyan-200"
+                className="inline-flex min-h-11 items-center gap-3 text-slate-200 hover:text-white"
               >
                 <LinkedInIcon className="h-5 w-5" />
                 LinkedIn

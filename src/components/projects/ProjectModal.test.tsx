@@ -10,9 +10,10 @@ describe("ProjectModal", () => {
   it("renders project details in an accessible dialog", () => {
     render(<ProjectModal project={athena} onClose={() => undefined} />);
 
-    const dialog = screen.getByRole("dialog", { name: /dampsoft athena/i });
+    const dialog = screen.getByRole("dialog", { name: /dampsoft/i });
     expect(dialog).toBeInTheDocument();
-    expect(screen.getByText(/digital anamnesis/i)).toBeInTheDocument();
+    expect(screen.getByText("sales at Hamburg fair")).toBeInTheDocument();
+    expect(screen.getByText("60s → 6s")).toBeInTheDocument();
     expect(screen.getByText("React Native")).toBeInTheDocument();
   });
 

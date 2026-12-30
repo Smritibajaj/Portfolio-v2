@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useSyncExternalStore } from "react";
-import { profile } from "@/data/profile";
+import { useCallback, useState, useSyncExternalStore } from "react";
+import { credibility, profile } from "@/data/profile";
 import { canUseWebGL } from "@/lib/webgl";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -12,7 +12,6 @@ import { SimmyAgent } from "./SimmyAgent";
 
 const HeroCanvas = dynamic(() => import("./HeroCanvas"), {
   ssr: false,
-  loading: () => <HeroFallback />,
 });
 
 function subscribe() {
@@ -27,6 +26,18 @@ function getWebGLServerSnapshot() {
   return false;
 }
 
+function subscribeMounted() {
+  return () => undefined;
+}
+
+function getMountedSnapshot() {
+  return true;
+}
+
+function getMountedServerSnapshot() {
+  return false;
+}
+
 export function Hero() {
   const reduced = usePrefersReducedMotion();
   const webgl = useSyncExternalStore(
@@ -35,40 +46,72 @@ export function Hero() {
     getWebGLServerSnapshot,
   );
   const showCanvas = webgl && !reduced;
+  const [canvasReady, setCanvasReady] = useState(false);
+  const mounted = useSyncExternalStore(
+    subscribeMounted,
+    getMountedSnapshot,
+    getMountedServerSnapshot,
+  );
+  const onCanvasReady = useCallback(() => setCanvasReady(true), []);
+  const fallbackMode = mounted && (!webgl || reduced);
 
   return (
     <section
       id="hero"
-      className="relative overflow-x-hidden px-5 pb-12 pt-28 sm:px-6 lg:pt-24"
+      className="relative overflow-x-hidden px-5 pb-12 pt-24 sm:px-6 lg:pt-28"
     >
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] w-full bg-[radial-gradient(ellipse_at_left,rgba(7,7,12,0.94),rgba(7,7,12,0.78)_38%,transparent_68%)] lg:w-[58%]" />
-      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.95fr)]">
+      <div className="pointer-events-none absolute inset-y-0 left-0 z-[1] hidden w-[52%] bg-[linear-gradient(90deg,rgba(7,7,12,0.92),rgba(7,7,12,0.55)_62%,transparent)] lg:block" />
+      <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(300px,0.9fr)]">
         <div className="max-w-xl">
-          <p className="text-xs uppercase tracking-[0.32em] text-cyan-300">
-            Portfolio
+          <p className="hero-enter text-xs uppercase tracking-[0.28em] text-cyan-200/90">
+            {profile.location}
           </p>
-          <h1 className="mt-4 font-display text-5xl leading-[0.95] text-white sm:text-6xl lg:text-7xl">
+          <h1 className="hero-enter hero-enter-2 mt-3 font-display text-[2.6rem] leading-[0.98] text-white sm:text-6xl lg:text-[4.25rem]">
             {profile.name}
           </h1>
-          <p className="mt-4 text-lg text-indigo-100 sm:text-xl">{profile.title}</p>
-          <p className="mt-4 text-base leading-7 text-slate-200 sm:text-lg">
+          <p className="hero-enter hero-enter-3 mt-4 max-w-lg text-lg leading-7 text-slate-100 sm:text-xl">
+            {profile.positioning}
+          </p>
+          <ul className="hero-enter hero-enter-4 mt-5 flex flex-wrap gap-2">
+            {credibility.map((item) => (
+              <li
+                key={item}
+                className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-slate-200"
+              >
+                {item}
+              </li>
+            ))}
+          </ul>
+          <p className="hero-enter hero-enter-4 mt-4 max-w-lg text-sm leading-6 text-slate-300 sm:text-base">
             {profile.summary}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <MagneticButton href="#projects">Explore Projects</MagneticButton>
-            <MagneticButton href="#experience" variant="ghost">
-              Experience
-            </MagneticButton>
+          <div className="hero-enter hero-enter-5 mt-7 flex flex-wrap gap-3">
+            <MagneticButton href="#projects">View work</MagneticButton>
             <MagneticButton href="#contact" variant="ghost">
-              Get in Touch
+              Get in touch
             </MagneticButton>
           </div>
         </div>
         <div>
-          <div className="relative h-[340px] overflow-hidden rounded-[28px] border border-white/10 bg-[#07070c]/50 sm:h-[420px] lg:h-[500px]">
-            {showCanvas ? <HeroCanvas /> : <HeroFallback />}
+          <div className="relative h-[280px] overflow-hidden rounded-[24px] border border-white/10 bg-[#07070c] sm:h-[380px] lg:h-[460px]">
+            <div
+              className={`absolute inset-0 transition-opacity duration-300 ${
+                showCanvas && canvasReady ? "opacity-0" : "opacity-100"
+              }`}
+            >
+              <HeroFallback />
+            </div>
+            {showCanvas ? (
+              <div
+                className={`absolute inset-0 transition-opacity duration-500 ${
+                  canvasReady ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <HeroCanvas onReady={onCanvasReady} />
+              </div>
+            ) : null}
           </div>
-          {showCanvas ? <CareerStoryBar /> : <CareerCaptionList />}
+          {fallbackMode ? <CareerCaptionList /> : <CareerStoryBar />}
         </div>
       </div>
       <div className="relative z-10 mx-auto mt-6 max-w-6xl">

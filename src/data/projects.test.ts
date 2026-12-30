@@ -11,7 +11,7 @@ describe("projects data", () => {
     expect(
       projects.filter((project) => project.flagship).map((project) => project.name),
     ).toEqual([
-      "Dampsoft Athena",
+      "Dampsoft",
       "Service Up",
       "Leena AI",
       "Invesco Fixed Income",
